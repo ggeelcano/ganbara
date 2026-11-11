@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reservas · Ganbara Hostel</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#103a24">
+<link rel="stylesheet" href="../assets/fonts.css">
+<style>
+:root{
+  --green:#103a24;--green-2:#1a5636;--green-3:#2c7a49;--gold:#ecc531;--gold-hover:#dcb41f;
+  --cream:#f6f2e6;--cream-2:#ece5d2;--ink:#1c231e;--muted:#5d655e;--line:#e3dcc8;--white:#fff;
+  --amber:#9a6a00;--amber-bg:#fdf3d6;--amber-line:#efd793;
+  --ok:#21693d;--ok-bg:#e6f2e9;--ok-line:#bcdcc6;
+  --red:#a8402c;--red-bg:#f9e9e4;--red-line:#ebc5bb;
+  --wa:#1fa855;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--cream);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3{font-family:'Fraunces',Georgia,serif;font-weight:500;letter-spacing:-.01em;line-height:1.15}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+
+/* Acceso */
+.gate{position:fixed;inset:0;background:var(--green);display:flex;align-items:center;justify-content:center;padding:16px;z-index:300}
+.gate[hidden]{display:none}
+.gate-box{background:var(--white);border-radius:18px;padding:32px 24px;width:100%;max-width:360px;text-align:center}
+.gate-box svg{margin:0 auto 12px;display:block}
+.gate-box h1{font-size:1.5rem;color:var(--green)}
+.gate-box p{color:var(--muted);font-size:.9rem;margin:4px 0 20px}
+.gate-box input{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:1rem;outline:none;margin-bottom:10px}
+.gate-box input:focus{border-color:var(--green-3)}
+.gate-err{color:var(--red);font-size:.86rem;min-height:20px;margin-top:8px}
+
+/* Barra superior */
+.top{background:var(--green);color:#fff;position:sticky;top:0;z-index:50}
+.top-in{max-width:1000px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand b{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:1.1rem;display:block;line-height:1.1;white-space:nowrap}
+.brand small{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.top-btns{display:flex;gap:8px;flex-shrink:0}
+.tb{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:9px;padding:7px 11px;font-size:.82rem;font-weight:600}
+.tb:hover{background:rgba(255,255,255,.12)}
+.tb.girando{opacity:.6}
+
+main{max-width:1000px;margin:0 auto;padding:16px 16px 60px}
+.estado-con{font-size:.78rem;color:var(--muted);margin-bottom:12px}
+.estado-con.mal{color:var(--red);font-weight:600}
+
+/* Cifras */
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left}
+button.kpi:hover{border-color:var(--green-3)}
+.kpi-l{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.kpi-v{font-family:'Fraunces',Georgia,serif;font-size:1.9rem;color:var(--green);line-height:1.1;margin-top:4px}
+.kpi-s{font-size:.74rem;color:var(--muted)}
+.kpi.aviso .kpi-v{color:var(--amber)}
+
+.nueva{width:100%;background:var(--gold);color:var(--green);border:0;border-radius:12px;padding:14px;font-weight:700;font-size:1rem;margin-bottom:14px}
+.nueva:hover{background:var(--gold-hover)}
+
+/* Filtros */
+.filtros{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}
+.filtros::-webkit-scrollbar{display:none}
+.fil{flex-shrink:0;border:1px solid var(--line);background:var(--white);color:var(--muted);border-radius:30px;padding:7px 14px;font-size:.84rem;font-weight:600}
+.fil.on{background:var(--green);border-color:var(--green);color:#fff}
+.fil .n{display:inline-block;min-width:20px;margin-left:4px;padding:0 6px;border-radius:20px;background:var(--amber-bg);color:var(--amber);font-size:.74rem}
+.fil.on .n{background:rgba(255,255,255,.18);color:#fff}
+.buscar{width:100%;border:1px solid var(--line);background:var(--white);border-radius:10px;padding:10px 13px;font-size:.95rem;outline:none;margin-bottom:16px}
+.buscar:focus{border-color:var(--green-3)}
+
+/* Lista */
+.grupo{margin-bottom:18px}
+.grupo h2{font-family:'Inter',sans-serif;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--green-2);font-weight:700;margin:0 2px 8px}
+.grupo h2 span{color:var(--muted);font-weight:600;letter-spacing:0;text-transform:none}
+.cards{display:grid;gap:10px}
+.card{display:block;width:100%;text-align:left;background:var(--white);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:12px 14px}
+.card:hover{border-color:var(--green-3)}
+.card.e-pendiente{border-left-color:#e2b23a}
+.card.e-confirmada{border-left-color:var(--green-3)}
+.card.e-cancelada{border-left-color:#d79a8c;opacity:.75}
+.c-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.c-nom{font-weight:700;font-size:1rem;overflow-wrap:anywhere}
+.c-fech{color:var(--green);font-weight:600;font-size:.92rem;margin-top:2px}
+.c-fech span{color:var(--muted);font-weight:500}
+.c-meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px;font-size:.84rem;color:var(--muted)}
+.c-meta b{color:var(--ink);font-weight:600}
+.tag{font-size:.7rem;font-weight:700;border-radius:6px;padding:1px 7px;background:var(--cream-2);color:var(--green-2);letter-spacing:.02em}
+.tag.web{background:#e8eefb;color:#2b4f99}
+.pill{flex-shrink:0;font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border:1px solid;border-radius:30px;padding:3px 9px;white-space:nowrap}
+.p-pendiente{color:var(--amber);background:var(--amber-bg);border-color:var(--amber-line)}
+.p-confirmada{color:var(--ok);background:var(--ok-bg);border-color:var(--ok-line)}
+.p-cancelada{color:var(--red);background:var(--red-bg);border-color:var(--red-line)}
+.vacio{text-align:center;color:var(--muted);padding:44px 16px;background:var(--white);border:1px dashed var(--line);border-radius:14px}
+.vacio h3{color:var(--green);font-size:1.25rem;margin-bottom:6px}
+
+/* Ficha de una reserva */
+.fondo{position:fixed;inset:0;background:rgba(16,30,20,.5);z-index:100;opacity:0;visibility:hidden;transition:.2s}
+.fondo.on{opacity:1;visibility:visible}
+.ficha{position:fixed;top:0;right:0;height:100%;width:min(460px,100%);background:var(--white);z-index:101;transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column}
+.ficha.on{transform:none}
+.ficha-h{background:var(--green);color:#fff;padding:16px 16px 14px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.ficha-h h2{font-size:1.35rem;overflow-wrap:anywhere}
+.ficha-h p{font-size:.8rem;opacity:.8;margin-top:2px}
+.x{flex-shrink:0;background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;width:36px;height:36px;border-radius:9px;font-size:1.3rem;line-height:1}
+.ficha-b{flex:1;overflow-y:auto;padding:6px 16px 16px}
+.fila{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px dashed var(--line);font-size:.93rem}
+.fila b{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;padding-top:2px;flex-shrink:0}
+.fila span{text-align:right;font-weight:600;overflow-wrap:anywhere}
+.fila span a{color:var(--green-3)}
+.nota-web{background:#eef2fb;color:#2b4f99;border-radius:10px;padding:10px 12px;font-size:.86rem;margin:12px 0 4px}
+.ficha-a{padding:12px 16px 16px;border-top:1px solid var(--line);display:grid;gap:8px}
+.ficha-a .dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{border:1px solid var(--line);background:var(--white);border-radius:10px;padding:12px 14px;font-weight:600;font-size:.92rem;text-align:center}
+.btn:hover{border-color:var(--green-3)}
+.btn-ok{background:var(--green);border-color:var(--green);color:#fff}
+.btn-ok:hover{background:var(--green-2)}
+.btn-wa{background:var(--wa);border-color:var(--wa);color:#fff}
+.btn-wa:hover{filter:brightness(.95)}
+.btn-mal{color:var(--red)}
+.btn-mal:hover{border-color:var(--red)}
+.btn-ok[disabled],.btn-wa[disabled]{opacity:.6}
+
+/* Formulario alta/edición */
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100% - 24px));max-height:calc(100% - 24px);overflow-y:auto;background:var(--white);border-radius:16px;z-index:111;display:none}
+.modal.on{display:block}
+.fondo.m{z-index:110}
+.modal-h{background:var(--green);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0}
+.modal-h h3{font-size:1.25rem}
+form{padding:16px}
+.cps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.cp{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;min-width:0}
+.cps .cp{margin-bottom:0}
+.cp label{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.cp input,.cp select,.cp textarea{width:100%;min-width:0;padding:11px 12px;border:1.5px solid var(--line);border-radius:9px;font-size:1rem;outline:none;background:var(--white)}
+.cp input:focus,.cp select:focus,.cp textarea:focus{border-color:var(--green-3)}
+.cp textarea{resize:vertical;min-height:70px}
+.noches-txt{font-size:.85rem;color:var(--green-2);font-weight:600;margin:-2px 0 12px}
+.form-err{color:var(--red);font-size:.88rem;min-height:20px;margin:6px 0}
+form .btn-ok{width:100%;padding:14px;font-size:1rem}
+
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(30px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:10px;font-size:.9rem;font-weight:600;opacity:0;transition:.25s;z-index:400;max-width:calc(100% - 32px);text-align:center;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.mal{background:var(--red)}
+
+@media(min-width:720px){
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  .acciones{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+  .acciones .nueva{width:auto;padding:12px 22px;margin:0;order:2}
+  .acciones .buscar{margin:0;flex:1}
+  .cards{grid-template-columns:1fr 1fr}
+}
+@media(max-width:359px){.cps{grid-template-columns:1fr}.brand b{font-size:1rem}}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate" hidden>
+  <div class="gate-box">
+    <svg width="46" height="46" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#1a5636"/><rect x="7" y="7" width="6" height="20" fill="#2c7a49"/><rect x="15" y="7" width="4" height="20" fill="#ecc531"/><rect x="21" y="7" width="6" height="20" fill="#2c7a49"/></svg>
+    <h1>Reservas</h1>
+    <p>Ganbara Hostel · acceso privado</p>
+    <form id="gateForm" style="padding:0">
+      <input type="password" id="gatePass" placeholder="Contraseña" autocomplete="current-password" required>
+      <button class="btn btn-ok" style="width:100%" id="gateBtn">Entrar</button>
+    </form>
+    <div class="gate-err" id="gateErr" role="alert"></div>
+  </div>
+</div>
+
+<header class="top"><div class="top-in">
+  <div class="brand">
+    <svg width="32" height="32" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#1a5636"/><rect x="7" y="7" width="6" height="20" fill="#2c7a49"/><rect x="15" y="7" width="4" height="20" fill="#ecc531"/><rect x="21" y="7" width="6" height="20" fill="#2c7a49"/></svg>
+    <div><b>Ganbara Hostel</b><small>Reservas</small></div>
+  </div>
+  <div class="top-btns">
+    <button class="tb" id="btnAct" title="Actualizar" aria-label="Actualizar">↻</button>
+    <button class="tb" id="btnSalir">Salir</button>
+  </div>
+</div></header>
+
+<main>
+  <p class="estado-con" id="estadoCon">Cargando…</p>
+
+  <div class="kpis">
+    <button class="kpi aviso" id="kpiPen" type="button"><div class="kpi-l">Por confirmar</div><div class="kpi-v" id="kPen">0</div><div class="kpi-s">toca contestar</div></button>
+    <div class="kpi"><div class="kpi-l">Entran hoy</div><div class="kpi-v" id="kHoy">0</div><div class="kpi-s" id="kHoyS">reservas</div></div>
+    <div class="kpi"><div class="kpi-l">Camas esta noche</div><div class="kpi-v" id="kCamas">0</div><div class="kpi-s">confirmadas</div></div>
+    <div class="kpi"><div class="kpi-l">Llegadas 7 días</div><div class="kpi-v" id="kSemana">0</div><div class="kpi-s">reservas</div></div>
+  </div>
+
+  <div class="acciones">
+    <button class="nueva" id="btnNueva" type="button">+ Apuntar reserva</button>
+    <input type="search" class="buscar" id="buscar" placeholder="Buscar por nombre o teléfono">
+  </div>
+
+  <div class="filtros" id="filtros">
+    <button class="fil on" data-f="proximas">Próximas</button>
+    <button class="fil" data-f="pendiente">Por confirmar <span class="n" id="nPen">0</span></button>
+    <button class="fil" data-f="pasadas">Pasadas</button>
+    <button class="fil" data-f="cancelada">Canceladas</button>
+  </div>
+
+  <div id="lista"></div>
+</main>
+
+<!-- Ficha -->
+<div class="fondo" id="fondoFicha"></div>
+<aside class="ficha" id="ficha" aria-hidden="true">
+  <div class="ficha-h"><div><h2 id="fNom">—</h2><p id="fSub">—</p></div><button class="x" id="fCerrar" aria-label="Cerrar">×</button></div>
+  <div class="ficha-b" id="fCuerpo"></div>
+  <div class="ficha-a" id="fAcc"></div>
+</aside>
+
+<!-- Alta / edición -->
+<div class="fondo m" id="fondoModal"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTit">
+  <div class="modal-h"><h3 id="mTit">Apuntar reserva</h3><button class="x" id="mCerrar" type="button" aria-label="Cerrar">×</button></div>
+  <form id="mForm" novalidate>
+    <div class="cp"><label for="m_nombre">Nombre</label><input id="m_nombre" name="nombre" maxlength="80" required autocomplete="off"></div>
+    <div class="cp"><label for="m_tel">Teléfono / WhatsApp</label><input id="m_tel" name="telefono" type="tel" maxlength="30" placeholder="6XX XXX XXX o +44…" autocomplete="off"></div>
+    <div class="cps">
+      <div class="cp"><label for="m_ent">Entrada</label><input id="m_ent" name="entrada" type="date" required></div>
+      <div class="cp"><label for="m_sal">Salida</label><input id="m_sal" name="salida" type="date" required></div>
+    </div>
+    <p class="noches-txt" id="mNoches"></p>
+    <div class="cps">
+      <div class="cp"><label for="m_pers">Personas</label><input id="m_pers" name="personas" type="number" min="1" max="99" value="1" inputmode="numeric" required></div>
+      <div class="cp"><label for="m_hab">Habitación</label><select id="m_hab" name="habitacion"><option value="mixto">Mixto</option><option value="mujeres">Solo mujeres</option><option value="grupo">Grupo</option><option value="">Sin indicar</option></select></div>
+    </div>
+    <div class="cps">
+      <div class="cp"><label for="m_est">Estado</label><select id="m_est" name="estado"><option value="confirmada">Confirmada</option><option value="pendiente">Por confirmar</option><option value="cancelada">Cancelada</option></select></div>
+      <div class="cp"><label for="m_ori">Llegó por</label><select id="m_ori" name="origen"><option value="whatsapp">WhatsApp</option><option value="telefono">Teléfono</option><option value="web">Web</option><option value="otro">Otro</option></select></div>
+    </div>
+    <div class="cp"><label for="m_idi">Idioma del cliente</label><select id="m_idi" name="idioma"><option value="es">Español</option><option value="en">Inglés</option></select></div>
+    <div class="cp"><label for="m_notas">Notas</label><textarea id="m_notas" name="notas" maxlength="1000" placeholder="Pagado, hora de llegada, toallas…"></textarea></div>
+    <p class="form-err" id="mErr" role="alert"></p>
+    <button class="btn btn-ok" id="mGuardar">Guardar</button>
+  </form>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(()=>{
+  const API=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://127.0.0.1:8787':'https://ganbara-reservas.josugarciandia.workers.dev';
+  const CLAVE_LS='ganbara_panel';
+  const HAB={mixto:'Dormitorio mixto',mujeres:'Solo mujeres',grupo:'Grupo','':'Sin indicar'};
+  const HAB_EN={mixto:'the mixed dorm',mujeres:'the female-only dorm',grupo:'the group room'};
+  const HAB_ES={mixto:'el dormitorio mixto',mujeres:'el dormitorio solo mujeres',grupo:'la habitación de grupo'};
+  const ORI={web:'Web',whatsapp:'WhatsApp',telefono:'Teléfono',otro:'Otro'};
+  const EST={pendiente:'Por confirmar',confirmada:'Confirmada',cancelada:'Cancelada'};
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  let KEY='';try{KEY=localStorage.getItem(CLAVE_LS)||'';}catch(e){}
+  let DATA=[],filtro='proximas',busca='',sel=null,editando=null,timer=null;
+
+  // ---------- fechas (hora local) ----------
+  const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const dDe=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
+  const masDias=(s,n)=>{const d=dDe(s);d.setDate(d.getDate()+n);return iso(d);};
+  const hoy=()=>iso(new Date());
+  const noches=(a,b)=>Math.round((dDe(b)-dDe(a))/86400000);
+  const corta=s=>dDe(s).toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'}).replace(/[.,]/g,'');
+  const larga=(s,en)=>dDe(s).toLocaleDateString(en?'en-GB':'es-ES',{weekday:'long',day:'numeric',month:'long'}).replace(',','');
+  const pill=e=>`<span class="pill p-${esc(e)}">${EST[e]||esc(e)}</span>`;
+  const waNum=t=>{let n=String(t||'').trim();const mas=n.startsWith('+')||n.startsWith('00');n=n.replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);if(mas)return n;if(n.length===9)return'34'+n;return n;};
+
+  // ---------- avisos ----------
+  let tt;function toast(m,mal){const t=$('toast');t.textContent=m;t.className='toast on'+(mal?' mal':'');clearTimeout(tt);tt=setTimeout(()=>t.className='toast',2600);}
+
+  // ---------- API ----------
+  async function api(ruta,opts={}){
+    const h={'Authorization':'Bearer '+KEY};if(opts.body)h['Content-Type']='application/json';
+    const r=await fetch(API+ruta,{...opts,headers:h});
+    if(r.status===401){pedirClave('La contraseña no es correcta.');throw new Error('401');}
+    const j=r.status===204?null:await r.json().catch(()=>null);
+    if(!r.ok)throw new Error((j&&j.error)||('Error '+r.status));
+    return j;
+  }
+
+  // ---------- acceso ----------
+  function pedirClave(msg){
+    KEY='';try{localStorage.removeItem(CLAVE_LS);}catch(e){}
+    clearInterval(timer);$('gate').hidden=false;$('gateErr').textContent=msg||'';$('gatePass').value='';setTimeout(()=>$('gatePass').focus(),50);
+  }
+  $('gateForm').addEventListener('submit',async e=>{
+    e.preventDefault();const v=$('gatePass').value.trim();if(!v)return;
+    $('gateBtn').disabled=true;$('gateErr').textContent='';KEY=v;
+    try{await cargar(true);try{localStorage.setItem(CLAVE_LS,KEY);}catch(e){}$('gate').hidden=true;arrancar();}
+    catch(err){if(err.message!=='401')$('gateErr').textContent='No hay conexión. Prueba otra vez.';}
+    $('gateBtn').disabled=false;
+  });
+  $('btnSalir').addEventListener('click',()=>{if(confirm('¿Cerrar sesión en este móvil?'))pedirClave('');});
+
+  // ---------- carga ----------
+  async function cargar(lanzar){
+    $('btnAct').classList.add('girando');
+    try{
+      const j=await api('/api/reservas');DATA=j.reservas||[];
+      $('estadoCon').textContent='Actualizado a las '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});$('estadoCon').className='estado-con';
+      pintar();
+    }catch(e){
+      if(e.message!=='401'){$('estadoCon').textContent='Sin conexión. Lo que ves puede no estar al día.';$('estadoCon').className='estado-con mal';}
+      if(lanzar)throw e;
+    }finally{$('btnAct').classList.remove('girando');}
+  }
+  function arrancar(){clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)cargar();},120000);}
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&KEY)cargar();});
+  $('btnAct').addEventListener('click',()=>cargar());
+
+  // ---------- pintar ----------
+  function tarjeta(r){
+    const n=noches(r.entrada,r.salida);
+    const tel=r.telefono?esc(r.telefono):(r.origen==='web'?'Teléfono en tu WhatsApp':'Sin teléfono');
+    return `<button class="card e-${esc(r.estado)}" data-id="${esc(r.id)}" type="button">
+      <div class="c-top"><span class="c-nom">${esc(r.nombre)}</span>${pill(r.estado)}</div>
+      <div class="c-fech">${corta(r.entrada)} → ${corta(r.salida)} <span>· ${n} ${n===1?'noche':'noches'}</span></div>
+      <div class="c-meta"><span><b>${r.personas}</b> ${r.personas==1?'persona':'personas'}</span><span>${HAB[r.habitacion]||''}</span><span class="tag ${r.origen==='web'?'web':''}">${ORI[r.origen]||''}</span>${r.idioma==='en'?'<span class="tag">EN</span>':''}</div>
+      <div class="c-meta"><span>${tel}</span></div>
+    </button>`;
+  }
+  function grupo(titulo,extra,lista){return `<section class="grupo"><h2>${titulo} ${extra?`<span>· ${extra}</span>`:''}</h2><div class="cards">${lista.map(tarjeta).join('')}</div></section>`;}
+  const personas=l=>l.reduce((s,r)=>s+(+r.personas||0),0);
+
+  function pintar(){
+    const h=hoy(),man=masDias(h,1),sem=masDias(h,7);
+    const vivas=DATA.filter(r=>r.estado!=='cancelada');
+    const pend=DATA.filter(r=>r.estado==='pendiente'&&r.salida>=h);
+    const entranHoy=vivas.filter(r=>r.entrada===h);
+    $('kPen').textContent=pend.length;$('nPen').textContent=pend.length;
+    $('kHoy').textContent=entranHoy.length;$('kHoyS').textContent=entranHoy.length?personas(entranHoy)+' personas':'reservas';
+    $('kCamas').textContent=personas(DATA.filter(r=>r.estado==='confirmada'&&r.entrada<=h&&r.salida>h));
+    $('kSemana').textContent=vivas.filter(r=>r.entrada>=h&&r.entrada<sem).length;
+
+    let html='';
+    if(busca){
+      const q=busca.toLowerCase(),qd=busca.replace(/\D/g,'');
+      const l=DATA.filter(r=>r.nombre.toLowerCase().includes(q)||(qd.length>=3&&r.telefono.replace(/\D/g,'').includes(qd))).sort((a,b)=>b.entrada.localeCompare(a.entrada));
+      html=l.length?grupo('Resultados',l.length+(l.length===1?' reserva':' reservas'),l):vacio('Nada con «'+esc(busca)+'»','Prueba con otra parte del nombre o del número.');
+    }else if(filtro==='proximas'){
+      const l=vivas.filter(r=>r.salida>=h&&!(r.salida===h&&r.entrada<h)).sort((a,b)=>a.entrada.localeCompare(b.entrada)||a.creada.localeCompare(b.creada));
+      const dentro=l.filter(r=>r.entrada<h);
+      if(dentro.length)html+=grupo('Ya están en el hostel',personas(dentro)+' personas',dentro);
+      const porDia={};l.filter(r=>r.entrada>=h).forEach(r=>(porDia[r.entrada]=porDia[r.entrada]||[]).push(r));
+      Object.keys(porDia).sort().forEach(d=>{const t=d===h?'Hoy · '+corta(d):d===man?'Mañana · '+corta(d):corta(d);html+=grupo(t,personas(porDia[d])+' personas',porDia[d]);});
+      if(!l.length)html=vacio('No hay reservas próximas','Cuando alguien pida cama desde la web aparecerá aquí. Las que te lleguen por WhatsApp o teléfono, apúntalas con el botón amarillo.');
+    }else if(filtro==='pendiente'){
+      const l=pend.sort((a,b)=>a.entrada.localeCompare(b.entrada));
+      html=l.length?grupo('Por confirmar',l.length+(l.length===1?' reserva':' reservas'),l):vacio('Nada por confirmar','Todas las peticiones están contestadas.');
+    }else if(filtro==='pasadas'){
+      const l=vivas.filter(r=>r.salida<h||(r.salida===h&&r.entrada<h)).sort((a,b)=>b.entrada.localeCompare(a.entrada));
+      html=l.length?grupo('Pasadas','últimos 4 meses',l):vacio('Sin reservas pasadas','Aquí verás las de los últimos 4 meses.');
+    }else{
+      const l=DATA.filter(r=>r.estado==='cancelada').sort((a,b)=>b.entrada.localeCompare(a.entrada));
+      html=l.length?grupo('Canceladas','',l):vacio('Sin cancelaciones','');
+    }
+    $('lista').innerHTML=html;
+    $('lista').querySelectorAll('.card').forEach(c=>c.addEventListener('click',()=>abrirFicha(c.dataset.id)));
+    if(sel&&$('ficha').classList.contains('on'))rellenarFicha();
+  }
+  const vacio=(t,p)=>`<div class="vacio"><h3>${t}</h3><p>${p}</p></div>`;
+
+  document.querySelectorAll('.fil').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.fil').forEach(x=>x.classList.toggle('on',x===b));filtro=b.dataset.f;pintar();}));
+  $('kpiPen').addEventListener('click',()=>document.querySelector('.fil[data-f=pendiente]').click());
+  $('buscar').addEventListener('input',e=>{busca=e.target.value.trim();pintar();});
+
+  // ---------- ficha ----------
+  function abrirFicha(id){sel=id;rellenarFicha();$('ficha').classList.add('on');$('ficha').setAttribute('aria-hidden','false');$('fondoFicha').classList.add('on');}
+  function cerrarFicha(){$('ficha').classList.remove('on');$('ficha').setAttribute('aria-hidden','true');$('fondoFicha').classList.remove('on');sel=null;}
+  $('fCerrar').addEventListener('click',cerrarFicha);$('fondoFicha').addEventListener('click',cerrarFicha);
+  addEventListener('keydown',e=>{if(e.key==='Escape'){if($('modal').classList.contains('on'))cerrarModal();else cerrarFicha();}});
+
+  function mensajeConfirmacion(r){
+    const en=r.idioma==='en',nom=(r.nombre||'').trim().split(/\s+/)[0],n=noches(r.entrada,r.salida);
+    if(en)return `Hi ${nom}! This is Ganbara Hostel. Your booking is confirmed from ${larga(r.entrada,1)} to ${larga(r.salida,1)} (${n} ${n===1?'night':'nights'}) for ${r.personas} ${r.personas==1?'person':'people'}${HAB_EN[r.habitacion]?' in '+HAB_EN[r.habitacion]:''}. Check-in from 3 pm and check-out by 11 am. See you soon!`;
+    return `¡Hola ${nom}! Te escribimos del Ganbara Hostel. Te confirmamos la reserva del ${larga(r.entrada)} al ${larga(r.salida)} (${n} ${n===1?'noche':'noches'}) para ${r.personas} ${r.personas==1?'persona':'personas'}${HAB_ES[r.habitacion]?' en '+HAB_ES[r.habitacion]:''}. La entrada es a partir de las 15:00 y la salida antes de las 11:00. ¡Te esperamos!`;
+  }
+
+  function rellenarFicha(){
+    const r=DATA.find(x=>x.id===sel);if(!r){cerrarFicha();return;}
+    const n=noches(r.entrada,r.salida),num=waNum(r.telefono);
+    $('fNom').textContent=r.nombre;
+    $('fSub').textContent='Llegó por '+(ORI[r.origen]||r.origen)+' · '+new Date(r.creada).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    const fila=(k,v)=>`<div class="fila"><b>${k}</b><span>${v}</span></div>`;
+    $('fCuerpo').innerHTML=
+      (!r.telefono&&r.origen==='web'?`<div class="nota-web">Ha llegado desde el calendario de la web. Su número lo tienes en el WhatsApp que te ha mandado. Si lo apuntas aquí con «Editar», podrás confirmarle con un toque.</div>`:'')+
+      fila('Estado',pill(r.estado))+
+      fila('Entrada',esc(larga(r.entrada)))+
+      fila('Salida',esc(larga(r.salida)))+
+      fila('Noches',n)+
+      fila('Personas',r.personas)+
+      fila('Habitación',HAB[r.habitacion]||'—')+
+      fila('Teléfono',r.telefono?`${esc(r.telefono)}<br><a href="tel:${esc(r.telefono.replace(/[^\d+]/g,''))}">Llamar</a>${num?` · <a href="https://wa.me/${num}" target="_blank" rel="noopener">WhatsApp</a>`:''}`:'—')+
+      fila('Idioma',r.idioma==='en'?'Inglés':'Español')+
+      fila('Notas',r.notas?esc(r.notas).replace(/\n/g,'<br>'):'—');
+    let a='';
+    if(r.estado==='pendiente'){
+      a+=num?`<button class="btn btn-wa" data-acc="confirmar-wa">Confirmar y avisar por WhatsApp</button>`:`<button class="btn btn-ok" data-acc="confirmar">Confirmar</button>`;
+      a+=`<div class="dos"><button class="btn" data-acc="editar">Editar</button><button class="btn btn-mal" data-acc="cancelar">Cancelar reserva</button></div>`;
+    }else if(r.estado==='confirmada'){
+      if(num)a+=`<button class="btn btn-wa" data-acc="reenviar-wa">Mandar la confirmación otra vez</button>`;
+      a+=`<div class="dos"><button class="btn" data-acc="editar">Editar</button><button class="btn btn-mal" data-acc="cancelar">Cancelar reserva</button></div>`;
+    }else{
+      a+=`<button class="btn btn-ok" data-acc="recuperar">Recuperar reserva</button>`;
+      a+=`<div class="dos"><button class="btn" data-acc="editar">Editar</button><button class="btn btn-mal" data-acc="borrar">Borrar del todo</button></div>`;
+    }
+    $('fAcc').innerHTML=a;
+    $('fAcc').querySelectorAll('[data-acc]').forEach(b=>b.addEventListener('click',()=>accion(b.dataset.acc,r,b)));
+  }
+
+  async function cambiarEstado(r,estado,okMsg,btn){
+    if(btn)btn.disabled=true;
+    try{const nuevo=await api('/api/reservas/'+encodeURIComponent(r.id),{method:'PATCH',body:JSON.stringify({estado})});Object.assign(r,nuevo);pintar();toast(okMsg);}
+    catch(e){if(e.message!=='401')toast('No se ha guardado: '+e.message,1);}
+    if(btn)btn.disabled=false;
+  }
+  function accion(acc,r,btn){
+    if(acc==='confirmar-wa'||acc==='reenviar-wa'){
+      window.open(`https://wa.me/${waNum(r.telefono)}?text=${encodeURIComponent(mensajeConfirmacion(r))}`,'_blank','noopener');
+      if(acc==='confirmar-wa')cambiarEstado(r,'confirmada','Reserva confirmada',btn);
+    }
+    else if(acc==='confirmar')cambiarEstado(r,'confirmada','Reserva confirmada',btn);
+    else if(acc==='recuperar')cambiarEstado(r,'pendiente','Reserva recuperada (por confirmar)',btn);
+    else if(acc==='cancelar'){if(confirm('¿Cancelar la reserva de '+r.nombre+'?'))cambiarEstado(r,'cancelada','Reserva cancelada',btn);}
+    else if(acc==='editar')abrirModal(r);
+    else if(acc==='borrar'){
+      if(!confirm('¿Borrar del todo la reserva de '+r.nombre+'? No se puede deshacer.'))return;
+      btn.disabled=true;
+      api('/api/reservas/'+encodeURIComponent(r.id),{method:'DELETE'}).then(()=>{DATA=DATA.filter(x=>x.id!==r.id);cerrarFicha();pintar();toast('Reserva borrada');})
+        .catch(e=>{if(e.message!=='401')toast('No se ha borrado: '+e.message,1);btn.disabled=false;});
+    }
+  }
+
+  // ---------- alta / edición ----------
+  const F=$('mForm');
+  function mostrarNoches(){const a=F.entrada.value,b=F.salida.value;if(a&&b){const n=noches(a,b);$('mNoches').textContent=n>0?n+(n===1?' noche':' noches'):'La salida tiene que ser después de la entrada';}else $('mNoches').textContent='';}
+  F.entrada.addEventListener('change',()=>{if(F.entrada.value&&(!F.salida.value||F.salida.value<=F.entrada.value))F.salida.value=masDias(F.entrada.value,1);mostrarNoches();});
+  F.salida.addEventListener('change',mostrarNoches);
+  function abrirModal(r){
+    editando=r||null;F.reset();$('mErr').textContent='';
+    $('mTit').textContent=r?'Editar reserva':'Apuntar reserva';
+    if(r){['nombre','telefono','entrada','salida','personas','habitacion','estado','origen','idioma','notas'].forEach(k=>F[k].value=r[k]==null?'':r[k]);}
+    else{F.entrada.value=hoy();F.salida.value=masDias(hoy(),1);F.personas.value=1;F.estado.value='confirmada';F.origen.value='whatsapp';}
+    mostrarNoches();
+    $('modal').classList.add('on');$('fondoModal').classList.add('on');setTimeout(()=>F.nombre.focus(),50);
+  }
+  function cerrarModal(){$('modal').classList.remove('on');$('fondoModal').classList.remove('on');editando=null;}
+  $('btnNueva').addEventListener('click',()=>abrirModal(null));
+  $('mCerrar').addEventListener('click',cerrarModal);$('fondoModal').addEventListener('click',cerrarModal);
+  F.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const d=Object.fromEntries(new FormData(F).entries());d.personas=parseInt(d.personas,10);
+    if(!d.nombre.trim()){$('mErr').textContent='Pon el nombre.';F.nombre.focus();return;}
+    if(!d.entrada||!d.salida||noches(d.entrada,d.salida)<1){$('mErr').textContent='Revisa las fechas: la salida tiene que ser después de la entrada.';return;}
+    if(!(d.personas>=1&&d.personas<=99)){$('mErr').textContent='Personas: de 1 a 99.';return;}
+    $('mGuardar').disabled=true;$('mErr').textContent='';
+    try{
+      if(editando){const nuevo=await api('/api/reservas/'+encodeURIComponent(editando.id),{method:'PATCH',body:JSON.stringify(d)});Object.assign(editando,nuevo);toast('Cambios guardados');}
+      else{const nuevo=await api('/api/reservas',{method:'POST',body:JSON.stringify(d)});DATA.push(nuevo);toast('Reserva apuntada');}
+      cerrarModal();pintar();
+    }catch(err){if(err.message!=='401')$('mErr').textContent='No se ha guardado: '+err.message;}
+    $('mGuardar').disabled=false;
+  });
+
+  // ---------- inicio ----------
+  if(KEY){cargar().then(()=>{if(KEY)arrancar();});}else pedirClave('');
+})();
+</script>
+</body>
+</html>

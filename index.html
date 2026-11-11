@@ -280,6 +280,8 @@
       <div class="field"><label for="personas" data-i18n="lblPers">Personas</label><select id="personas"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option value="9+" data-i18n="opt9">9 o más</option></select></div>
     </div>
     <div class="field"><label for="msg" data-i18n="lblMsg">Mensaje (opcional)</label><textarea id="msg" rows="2"></textarea></div>
+    <input type="text" id="bkWeb" name="web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+
     <button type="submit" class="btn btn-primary" data-i18n="btnSubmit">Consultar disponibilidad por WhatsApp</button>
     <p class="form-err" id="formErr" role="alert"></p>
     <p class="form-note" data-i18n="formNote">Sin compromiso · Te contestamos con precio y disponibilidad</p>
@@ -462,6 +464,8 @@
   const today=new Date();today.setHours(0,0,0,0);
   let view=new Date(today.getFullYear(),today.getMonth(),1),checkIn=null,checkOut=null;
   const dmy=d=>`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+  const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const RESERVAS_API=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://127.0.0.1:8787':'https://ganbara-reservas.josugarciandia.workers.dev';
   const pretty=d=>`${U().dow[d.getDay()]} ${d.getDate()} ${U().mshort[d.getMonth()]}`;
   const same=(a,b)=>a&&b&&a.getTime()===b.getTime();
   const nights=()=>Math.round((checkOut-checkIn)/86400000);
@@ -513,6 +517,11 @@
     let t=`${u.waHola}\n\n👤 ${u.waNom}: ${nombre}\n📅 ${u.waIn}: ${dmy(checkIn)}\n📅 ${u.waOut}: ${dmy(checkOut)}\n🌙 ${u.waN}: ${nights()}\n🛏️ ${u.waHab}: ${hab.options[hab.selectedIndex].text}\n👥 ${u.waPer}: ${$('personas').value}`;
     const m=$('msg').value.trim();if(m)t+=`\n📝 ${u.waMsg}: ${m}`;
     window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(t),'_blank','noopener');
+    // Copia de la petición para el panel de reservas de Federico (no bloquea nada si falla).
+    try{
+      fetch(RESERVAS_API+'/api/solicitud',{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=UTF-8'},
+        body:JSON.stringify({nombre,entrada:iso(checkIn),salida:iso(checkOut),habitacion:hab.value,personas:$('personas').value,mensaje:m,idioma:LANG,web:$('bkWeb').value})}).catch(()=>{});
+    }catch(e){}
   });
 
   document.querySelectorAll('.room-btn').forEach(b=>b.addEventListener('click',()=>{
